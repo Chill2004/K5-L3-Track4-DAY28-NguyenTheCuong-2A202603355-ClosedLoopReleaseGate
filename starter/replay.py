@@ -16,7 +16,8 @@ def realtime_drop_rate(latencies_ms: np.ndarray, budget_ms: float = 33.3) -> flo
     lat = np.asarray(latencies_ms, dtype=float).ravel()
     if len(lat) == 0:
         return 0.0
-    return 1.0 if float(np.mean(lat)) > budget_ms else 0.0
+    # Sửa B1: đếm TỪNG khung vượt ngân sách, không so độ trễ trung bình với ngân sách.
+    return float(np.mean(lat > budget_ms))
 
 
 def validate_manifest(manifest: dict) -> dict:
@@ -25,7 +26,13 @@ def validate_manifest(manifest: dict) -> dict:
     Một trường được coi là thiếu nếu không có trong `manifest`, có giá trị `None`, hoặc là chuỗi rỗng sau `.strip()`.
     Trả về `{"valid": bool, "missing": list[str]}` (danh sách `missing` giữ đúng thứ tự trong REQUIRED_MANIFEST_KEYS).
     """
-    raise NotImplementedError("TODO CP1: validate_manifest")
+    manifest = manifest or {}
+    missing = []
+    for key in REQUIRED_MANIFEST_KEYS:
+        val = manifest.get(key)
+        if val is None or (isinstance(val, str) and val.strip() == ""):
+            missing.append(key)
+    return {"valid": len(missing) == 0, "missing": missing}
 
 
 def compare_replay_outputs(
@@ -41,7 +48,19 @@ def compare_replay_outputs(
         - "mismatch_ratio" : float (tỷ lệ phần tử có |new - ref| > atol).
     Nếu hai mảng khác kích thước thì ném `ValueError`.
     """
-    raise NotImplementedError("TODO CP1: compare_replay_outputs")
+    ref = np.asarray(ref_scores, dtype=float)
+    new = np.asarray(new_scores, dtype=float)
+    if ref.shape != new.shape:
+        raise ValueError(f"Kích thước khác nhau: {ref.shape} vs {new.shape}")
+    if ref.size == 0:
+        return {"within_tol": True, "max_abs_diff": 0.0, "mismatch_ratio": 0.0}
+    diff = np.abs(new - ref)
+    mismatch = diff > atol
+    return {
+        "within_tol": bool(not np.any(mismatch)),
+        "max_abs_diff": float(np.max(diff)),
+        "mismatch_ratio": float(np.mean(mismatch)),
+    }
 
 
 def perception_slice_diff(
@@ -57,4 +76,12 @@ def perception_slice_diff(
         - "regressed_slices" : danh sách tên lát cắt (sắp xếp chữ cái) bị tụt quá ngưỡng (`delta < -max_regression`).
         - "mean_delta"       : trung bình cộng các delta.
     """
-    raise NotImplementedError("TODO CP1: perception_slice_diff")
+    common = sorted(set(v1_recalls) & set(v2_recalls))
+    deltas = {k: float(v2_recalls[k]) - float(v1_recalls[k]) for k in common}
+    vals = list(deltas.values())
+    return {
+        "deltas": deltas,
+        "min_delta": float(min(vals)) if vals else 0.0,
+        "regressed_slices": sorted(k for k, d in deltas.items() if d < -max_regression),
+        "mean_delta": float(np.mean(vals)) if vals else 0.0,
+    }

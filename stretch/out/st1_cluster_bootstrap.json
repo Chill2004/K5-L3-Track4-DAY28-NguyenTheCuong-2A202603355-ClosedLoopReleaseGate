@@ -1,0 +1,99 @@
+{
+  "data": "D:\\github\\K5-L3-Track4-DAY28-NguyenTheCuong-2A202603355-ClosedLoopReleaseGate\\data\\my_data",
+  "n_boot": 2000,
+  "seed": 13,
+  "versions": [
+    {
+      "name": "v1 (SafeRule + det-v1)",
+      "success": "51/60",
+      "rate": 0.85,
+      "wilson_95": [
+        0.738852,
+        0.919027
+      ],
+      "episode_bootstrap_95": [
+        0.75,
+        0.933333
+      ],
+      "cluster_bootstrap_95": [
+        0.733333,
+        0.950417
+      ],
+      "width_wilson": 0.180175,
+      "width_episode": 0.183333,
+      "width_cluster": 0.217083,
+      "width_ratio_cluster_over_episode": 1.184091,
+      "icc": 0.282051,
+      "design_effect": 1.846154
+    },
+    {
+      "name": "v2_monolith (PercMLP + det-v2)",
+      "success": "6/60",
+      "rate": 0.1,
+      "wilson_95": [
+        0.046642,
+        0.201497
+      ],
+      "episode_bootstrap_95": [
+        0.033333,
+        0.183333
+      ],
+      "cluster_bootstrap_95": [
+        0.033333,
+        0.183333
+      ],
+      "width_wilson": 0.154855,
+      "width_episode": 0.15,
+      "width_cluster": 0.15,
+      "width_ratio_cluster_over_episode": 1.0,
+      "icc": 0.030303,
+      "design_effect": 1.090909
+    },
+    {
+      "name": "v2_patched (PercMLP_plus + det-v2 vá)",
+      "success": "59/60",
+      "rate": 0.983333,
+      "wilson_95": [
+        0.911447,
+        0.997052
+      ],
+      "episode_bootstrap_95": [
+        0.95,
+        1.0
+      ],
+      "cluster_bootstrap_95": [
+        0.95,
+        1.0
+      ],
+      "width_wilson": 0.085605,
+      "width_episode": 0.05,
+      "width_cluster": 0.05,
+      "width_ratio_cluster_over_episode": 1.0,
+      "icc": 0.0,
+      "design_effect": 1.0
+    }
+  ],
+  "correlated_control": {
+    "name": "đối chứng: tương quan hoàn toàn trong cụm",
+    "success": "40/60",
+    "rate": 0.666667,
+    "wilson_95": [
+      0.540566,
+      0.772709
+    ],
+    "episode_bootstrap_95": [
+      0.55,
+      0.783333
+    ],
+    "cluster_bootstrap_95": [
+      0.4,
+      0.866667
+    ],
+    "width_wilson": 0.232143,
+    "width_episode": 0.233333,
+    "width_cluster": 0.466667,
+    "width_ratio_cluster_over_episode": 2.0,
+    "icc": 1.0,
+    "design_effect": 4.0
+  }
+}
